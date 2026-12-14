@@ -19,12 +19,34 @@ jobs:
     name: Launch Scala Steward
     steps:
       # DRY_RUN passes repo-config to the action, which reads it from the
-      # workspace, so the repo must be checked out. LIVE needs no checkout:
-      # Scala Steward clones the target repo itself.
+      # workspace. LIVE does not need the files itself (Scala Steward clones the
+      # target repo), but the coursier cache key below hashes them: without a
+      # checkout the key never changes, so the first cache saved under it would
+      # be restored on every run and never replaced.
       - uses: actions/checkout@v7
-        if: inputs.kind == 'DRY_RUN'
+      # scala-steward-action's post step deletes ~/.cache/coursier/v1 and runs
+      # before coursier/cache-action's post step, which then saved an empty
+      # cache. Point coursier at a directory the action leaves alone; cs, Scala
+      # Steward and the sbt it runs all read COURSIER_CACHE.
+      - name: Move the coursier cache out of scala-steward-action's cleanup
+        run: echo "COURSIER_CACHE=$HOME/.cache/coursier-steward" >> "$GITHUB_ENV"
       - uses: coursier/cache-action@v9
+        with:
+          # The sbt, Scala Steward and scalafmt pins live in this file, so a
+          # Renovate bump of any of them starts a fresh cache.
+          extraFiles: .github/workflows/_scala-steward-run.yml
+          # DRY_RUN (pull_request) only restores: a cache saved there is scoped
+          # to the PR's merge ref, which main cannot read, and it pushes main's
+          # caches out of the repository's 10 GB cache budget.
+          cacheMode: ${{ inputs.kind == 'DRY_RUN' && 'read' || '' }}
       - uses: coursier/setup-action@v3
+        env:
+          # Install from the restored cache without re-checking Maven Central,
+          # which rate-limits runners (HTTP 429). Otherwise every `cs install`
+          # re-fetches the io.get-coursier:apps channel's maven-metadata.xml.
+          # The Scala Steward steps keep the default mode: they need fresh
+          # version listings.
+          COURSIER_MODE: missing
         with:
           # Scala Steward 0.39.1+ dropped the Java 11 build and requires JDK 17+
           # (see the scala-steward-version pin below), so the runner is on 17.
