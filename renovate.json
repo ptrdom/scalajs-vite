@@ -12,15 +12,19 @@
         "apps: sbt:(?<currentValue>\\S+)",
         "sbt-version: (?<currentValue>\\S+)"
       ],
-      "depNameTemplate": "org.scala-sbt:sbt-launch",
-      "datasourceTemplate": "maven"
+      "depNameTemplate": "sbt/sbt",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "maven"
     },
     {
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
       "matchStrings": ["scalafmt-version: (?<currentValue>\\S+)"],
-      "depNameTemplate": "org.scalameta:scalafmt-cli_2.13",
-      "datasourceTemplate": "maven"
+      "depNameTemplate": "scalameta/scalafmt",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "maven"
     },
     {
       "customType": "regex",
@@ -34,15 +38,19 @@
       "customType": "regex",
       "managerFilePatterns": ["/^project/build\\.properties$/"],
       "matchStrings": ["sbt\\.version\\s*=\\s*(?<currentValue>\\S+)"],
-      "depNameTemplate": "org.scala-sbt:sbt-launch",
-      "datasourceTemplate": "maven"
+      "depNameTemplate": "sbt/sbt",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "maven"
     },
     {
       "customType": "regex",
       "managerFilePatterns": ["/^\\.scalafmt\\.conf$/"],
       "matchStrings": ["version\\s*=\\s*(?<currentValue>\\S+)"],
-      "depNameTemplate": "org.scalameta:scalafmt-cli_2.13",
-      "datasourceTemplate": "maven"
+      "depNameTemplate": "scalameta/scalafmt",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "versioningTemplate": "maven"
     },
     {
       "customType": "regex",
@@ -59,14 +67,16 @@
       "minimumReleaseAge": "1 day"
     },
     {
-      "matchPackageNames": ["org.scala-sbt:sbt-launch"],
+      "description": "Looked up through sbt's GitHub releases rather than Maven Central, which rate-limits Renovate's lookups (HTTP 429). sbt's files reached Maven Central before its GitHub release for each of the 15 releases from 2.0.9 to 2.1.3 (by up to 8 hours), so a release seen here is normally already installable.",
+      "matchPackageNames": ["sbt/sbt"],
       "groupName": "sbt",
       "allowedVersions": "<2.0.0"
     },
     {
-      "description": "Tracked through the Maven artifact coursier resolves (org.scalameta::scalafmt-cli, _2.13 being coursier's default Scala version) rather than the GitHub release: the release tag lands hours before the JARs reach Maven Central, and a bump PR opened in that window fails in scala-steward-action's `cs install scalafmt:<version>`.",
-      "matchPackageNames": ["org.scalameta:scalafmt-cli_2.13"],
-      "groupName": "scalafmt"
+      "description": "Looked up through scalafmt's GitHub releases rather than Maven Central, which rate-limits Renovate's lookups (HTTP 429). scalafmt creates the GitHub release before its JARs reach Maven Central (10.9 hours before, for 3.11.5), and a bump PR opened in that window fails in scala-steward-action's `cs install scalafmt:<version>`, so bumps wait a day.",
+      "matchPackageNames": ["scalameta/scalafmt"],
+      "groupName": "scalafmt",
+      "minimumReleaseAge": "1 day"
     },
     {
       "description": "Groups Scala Steward version bumps. 0.39.1+ dropped the Java 11 build and ships Java 17 bytecode, so the runner in _scala-steward-run.yml must stay on JDK 17.",

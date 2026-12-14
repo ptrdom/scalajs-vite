@@ -16,6 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: coursier/cache-action@v9
+        with:
+          # Pull requests only restore: a cache saved there is scoped to the
+          # PR's merge ref, which main cannot read, and it pushes main's caches
+          # out of the repository's 10 GB cache budget.
+          cacheMode: ${{ github.event_name == 'pull_request' && 'read' || '' }}
       - uses: coursier/setup-action@v3
         with:
           jvm: temurin:11
