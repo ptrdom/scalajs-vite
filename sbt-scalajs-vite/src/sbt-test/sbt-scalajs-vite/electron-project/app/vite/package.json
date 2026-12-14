@@ -14,9 +14,9 @@
     "playwright": "1.65.2"
   },
   "overrides": {
-    "rolldown": "1.4.0"
+    "rolldown": "1.5.0"
   },
   "resolutions": {
-    "rolldown": "1.4.0"
+    "rolldown": "1.5.0"
   }
 }
