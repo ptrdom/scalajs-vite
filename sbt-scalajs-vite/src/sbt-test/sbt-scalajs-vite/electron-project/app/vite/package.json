@@ -10,7 +10,7 @@
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "vite-plugin-electron": "1.2.0",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "playwright": "1.66.1"
   },
   "overrides": {
