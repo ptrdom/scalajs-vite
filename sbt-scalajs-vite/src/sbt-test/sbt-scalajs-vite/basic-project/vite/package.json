@@ -8,9 +8,9 @@
     "jsdom": "31.3.0"
   },
   "overrides": {
-    "rolldown": "1.5.1"
+    "rolldown": "1.6.0"
   },
   "resolutions": {
-    "rolldown": "1.5.1"
+    "rolldown": "1.6.0"
   }
 }
